@@ -12,3 +12,6 @@ build/
 .ruff_cache/
 data/cache/
 .env
+
+# EDGAR downloads, cached on disk
+data/cache/

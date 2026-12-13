@@ -13,6 +13,7 @@ license-files = ["LICENSE"]
 authors = [{ name = "Owen Alderson" }]
 keywords = ["llm", "look-ahead-bias", "memorization", "backtesting", "sec-edgar", "quant"]
 dependencies = [
+    "certifi",
     "pandas>=2.1",
 ]
 
