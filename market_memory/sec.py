@@ -1,14 +1,22 @@
 """SEC EDGAR client: cached on disk, rate limited, and identified by the user's own contact."""
 
 import gzip
+import json
 import os
 import ssl
 import time
 import urllib.error
 import urllib.request
+from dataclasses import dataclass
+from datetime import date
+from html.parser import HTMLParser
 from pathlib import Path
 
 import certifi
+
+TICKERS_URL = "https://www.sec.gov/files/company_tickers.json"
+SUBMISSIONS_URL = "https://data.sec.gov/submissions/{name}"
+ARCHIVES_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{name}"
 
 USER_AGENT_VAR = "MARKET_MEMORY_USER_AGENT"
 MIN_INTERVAL = 0.11  # the SEC allows at most 10 requests a second
@@ -92,3 +100,85 @@ class Sec:
                 self._sleep(wait)
         self._last_request = self._clock()
         return self._fetch(url, {"User-Agent": self.user_agent, "Accept-Encoding": "gzip"})
+
+
+@dataclass(frozen=True)
+class Filing:
+    cik: int
+    accession: str
+    filing_date: date
+
+
+def company_tickers(client: Sec) -> dict[int, tuple[str, str]]:
+    """CIK -> (ticker, name), keeping the first ticker the SEC lists for each company."""
+    rows = json.loads(client.get(TICKERS_URL)).values()
+    companies: dict[int, tuple[str, str]] = {}
+    for row in rows:
+        companies.setdefault(int(row["cik_str"]), (row["ticker"], row["title"]))
+    return companies
+
+
+def earnings_filings(client: Sec, cik: int, start: date, end: date) -> list[Filing]:
+    """The company's 8-K filings (not amendments) that report Item 2.02, filed in [start, end].
+
+    The submissions file holds the most recent filings; older ones sit in extra pages, which
+    are fetched only when their date range overlaps the one asked for.
+    """
+    data = json.loads(client.get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
+    pages = [data["filings"]["recent"]]
+    for extra in data["filings"].get("files", []):
+        if extra["filingFrom"] <= end.isoformat() and extra["filingTo"] >= start.isoformat():
+            pages.append(json.loads(client.get(SUBMISSIONS_URL.format(name=extra["name"]))))
+    filings = []
+    for page in pages:
+        columns = page["form"], page["items"], page["filingDate"], page["accessionNumber"]
+        rows = zip(*columns, strict=True)
+        for form, items, filed, accession in rows:
+            day = date.fromisoformat(filed)
+            if form == "8-K" and "2.02" in items.split(",") and start <= day <= end:
+                filings.append(Filing(cik, accession, day))
+    return sorted(filings, key=lambda f: (f.filing_date, f.accession))
+
+
+class _FileTable(HTMLParser):
+    """Collects (type, href) for each document row of a filing's index page."""
+
+    def __init__(self):
+        super().__init__()
+        self.rows: list[tuple[str, str | None]] = []
+        self._cells: list[str] | None = None
+        self._href: str | None = None
+        self._in_cell = False
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "tr":
+            self._cells, self._href = [], None
+        elif tag == "td" and self._cells is not None:
+            self._cells.append("")
+            self._in_cell = True
+        elif tag == "a" and self._in_cell and self._href is None:
+            self._href = dict(attrs).get("href")
+
+    def handle_endtag(self, tag):
+        if tag == "td":
+            self._in_cell = False
+        elif tag == "tr" and self._cells:
+            if len(self._cells) >= 4:
+                self.rows.append((self._cells[3].strip(), self._href))
+            self._cells = None
+
+    def handle_data(self, data):
+        if self._in_cell and self._cells:
+            self._cells[-1] += data
+
+
+def press_release_url(client: Sec, filing: Filing) -> str | None:
+    """The URL of the filing's EX-99.1 exhibit, or None if it has none."""
+    folder = filing.accession.replace("-", "")
+    index = ARCHIVES_URL.format(cik=filing.cik, folder=folder, name=f"{filing.accession}-index.htm")
+    table = _FileTable()
+    table.feed(client.get(index).decode("utf-8", errors="replace"))
+    for doc_type, href in table.rows:
+        if doc_type == "EX-99.1" and href:
+            return "https://www.sec.gov" + href.removeprefix("/ix?doc=")
+    return None
