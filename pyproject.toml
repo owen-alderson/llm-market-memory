@@ -1,0 +1,35 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "llm-market-memory"
+version = "0.1.0"
+description = "Measures whether open-weight LLMs remember market outcomes, not just dates, using redacted SEC earnings releases."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Owen Alderson" }]
+keywords = ["llm", "look-ahead-bias", "memorization", "backtesting", "sec-edgar", "quant"]
+dependencies = [
+    "pandas>=2.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[project.urls]
+Homepage = "https://github.com/owen-alderson/llm-market-memory"
+
+[tool.hatch.build.targets.wheel]
+packages = ["market_memory"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
