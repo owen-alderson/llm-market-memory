@@ -15,6 +15,7 @@ keywords = ["llm", "look-ahead-bias", "memorization", "backtesting", "sec-edgar"
 dependencies = [
     "certifi",
     "pandas>=2.1",
+    "yfinance>=0.2.40",
 ]
 
 [project.optional-dependencies]
