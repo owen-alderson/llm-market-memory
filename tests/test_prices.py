@@ -50,7 +50,7 @@ def test_too_little_history_on_either_side_makes_the_filing_ineligible():
     assert abnormal_return(stock, SPY, date(2024, 4, 5)) is None  # t is index 24
 
 
-def test_closes_are_cached_and_empty_results_remembered(tmp_path):
+def test_closes_are_cached_but_empty_results_are_asked_for_again(tmp_path):
     calls = []
 
     def download(ticker):
@@ -62,7 +62,7 @@ def test_closes_are_cached_and_empty_results_remembered(tmp_path):
     pd.testing.assert_series_equal(first, again, check_names=False, check_freq=False)
     assert closes("GONE", tmp_path, download=download).empty
     assert closes("GONE", tmp_path, download=download).empty
-    assert calls == ["SPY", "GONE"]
+    assert calls == ["SPY", "GONE", "GONE"]
 
 
 def test_refresh_downloads_again(tmp_path):

@@ -84,3 +84,43 @@ def test_a_failed_request_is_not_cached(tmp_path):
     with pytest.raises(SecError):
         client.get("https://www.sec.gov/missing")
     assert not (tmp_path / "www.sec.gov/missing").exists()
+
+
+class Flaky:
+    def __init__(self, failures, error=sec.TransientSecError):
+        self.failures, self.error, self.calls = failures, error, 0
+
+    def __call__(self, url, headers):
+        self.calls += 1
+        if self.calls <= self.failures:
+            raise self.error("SSL: TLSV1_ALERT_INTERNAL_ERROR")
+        return b"ok"
+
+
+def flaky_client(tmp_path, fetch):
+    clock = FakeClock()
+    return Sec(tmp_path, "T t@example.com", fetch=fetch, clock=clock, sleep=clock.sleep), clock
+
+
+def test_a_transient_failure_is_retried(tmp_path):
+    fetch = Flaky(failures=2)
+    client, clock = flaky_client(tmp_path, fetch)
+    assert client.get("https://www.sec.gov/a") == b"ok"
+    assert fetch.calls == 3
+    assert clock.slept[:2] == list(sec.RETRY_WAITS[:2])
+
+
+def test_a_failure_that_persists_is_raised_after_the_retries(tmp_path):
+    fetch = Flaky(failures=10)
+    client, _ = flaky_client(tmp_path, fetch)
+    with pytest.raises(sec.TransientSecError):
+        client.get("https://www.sec.gov/a")
+    assert fetch.calls == len(sec.RETRY_WAITS) + 1
+
+
+def test_a_permanent_failure_is_not_retried(tmp_path):
+    fetch = Flaky(failures=10, error=SecError)
+    client, _ = flaky_client(tmp_path, fetch)
+    with pytest.raises(SecError):
+        client.get("https://www.sec.gov/a")
+    assert fetch.calls == 1

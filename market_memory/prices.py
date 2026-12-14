@@ -25,18 +25,15 @@ def _yahoo(ticker: str) -> pd.Series:
 def closes(ticker: str, cache_dir: Path, refresh: bool = False, download=_yahoo) -> pd.Series:
     """Daily closes adjusted for splits and dividends, cached on disk as one CSV per ticker.
 
-    A ticker Yahoo has no data for is cached as an empty file, so it is not asked for again.
+    An empty result is not cached: Yahoo returns one both for unknown tickers and for failed
+    downloads, and a failed download must not exclude a filing for good.
     """
     path = Path(cache_dir) / f"{ticker}.csv"
     if path.exists() and not refresh:
-        if path.stat().st_size == 0:
-            return pd.Series(dtype=float)
         return pd.read_csv(path, index_col=0, parse_dates=True).iloc[:, 0]
     series = download(ticker)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if series.empty:
-        path.write_text("")
-    else:
+    if not series.empty:
+        path.parent.mkdir(parents=True, exist_ok=True)
         series.rename("close").to_csv(path, index_label="date")
     return series
 
