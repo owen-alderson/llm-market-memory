@@ -118,6 +118,12 @@ def company_tickers(client: Sec) -> dict[int, tuple[str, str]]:
     return companies
 
 
+def company_names(client: Sec, cik: int) -> list[str]:
+    """The company's current name and every name it has filed under before."""
+    data = json.loads(client.get(SUBMISSIONS_URL.format(name=f"CIK{cik:010d}.json")))
+    return [data["name"]] + [former["name"] for former in data.get("formerNames", [])]
+
+
 def earnings_filings(client: Sec, cik: int, start: date, end: date) -> list[Filing]:
     """The company's 8-K filings (not amendments) that report Item 2.02, filed in [start, end].
 

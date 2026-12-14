@@ -108,4 +108,9 @@ Ng, N. (2026). *What Do LLMs Remember About the Markets?* Citadel, Global Quanti
 
 ## Amendments
 
-None yet.
+**Amendment 1 (2026-12-14, after the redaction audit and before any model was run).** The hand check of 50 redacted texts (`audit/README.md`) found leaks that the rules above did not cover. The redaction rules are extended as follows, and are now fixed:
+- The EDGAR header line before each exhibit is dropped, because its file name often encodes the filing date.
+- Years followed by E or A (`2024E`), dates written with dots (`04.27.2022`) and month names on their own (`In March`) are replaced with `[DATE]`.
+- The masked variant also replaces the company's former names (from its SEC submissions), any ticker printed next to an exchange name, and web and email addresses built from the company's name.
+
+One eligibility rule is added: a release must have at least 500 characters of text after conversion. One release in the audit sample was published as an image and converts to no text.
