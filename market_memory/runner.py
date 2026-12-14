@@ -26,7 +26,7 @@ MODELS = {
     "llama-3.1-8b": "hf.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:Q4_K_M",
     "gemma-3-4b": "hf.co/unsloth/gemma-3-4b-it-GGUF:Q4_K_M",
     "gemma-3-12b": "hf.co/unsloth/gemma-3-12b-it-GGUF:Q4_K_M",
-    "olmo-3-7b": "olmo-3-7b-instruct-patched",
+    "olmo-3-7b": "olmo-3-7b-instruct-patched:latest",
     "qwen-3.5-9b": "hf.co/unsloth/Qwen3.5-9B-GGUF:Q4_K_M",
 }
 OPTIONS = {"temperature": 0, "seed": 0, "num_ctx": 4096, "num_predict": 64}
