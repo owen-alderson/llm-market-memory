@@ -111,3 +111,17 @@ def test_a_filing_without_ex_99_1_has_no_press_release(tmp_path):
     page = (FIXTURES / "filing-index.htm").read_bytes().replace(b"EX-99.1", b"EX-99.2")
     client = client_with(tmp_path, {index_url(filing.accession): page})
     assert sec.press_release_url(client, filing) is None
+
+
+def test_company_names_include_former_names(tmp_path):
+    data = {
+        "name": "Chiron Real Estate Inc.",
+        "formerNames": [{"name": "Global Medical REIT Inc.", "from": "2014", "to": "2025"}],
+        "filings": {"recent": RECENT, "files": []},
+    }
+    url = sec.SUBMISSIONS_URL.format(name="CIK0001533615.json")
+    client = client_with(tmp_path, {url: json.dumps(data).encode()})
+    assert sec.company_names(client, 1533615) == [
+        "Chiron Real Estate Inc.",
+        "Global Medical REIT Inc.",
+    ]

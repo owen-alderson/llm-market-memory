@@ -2,6 +2,7 @@
 
 import re
 
+MAX_CHARS = 4000  # each text is cut to this length after redaction
 DATE = "[DATE]"
 COMPANY = "[COMPANY]"
 
@@ -11,9 +12,10 @@ _MONTH_NAMES = (
 ).split()
 # Title or upper case only, so the verb "may" is never read as a month.
 _MONTH = "(?:" + "|".join(n for m in _MONTH_NAMES for n in (m, m.upper())) + r")\.?"
-_YEAR = r"(?:199\d|20[0-2]\d)"  # 1990 to 2029
+_YEAR = r"(?:199\d|20[0-2]\d)[EA]?"  # 1990 to 2029, also 2024E (estimate) and 2024A (actual)
+_S = r"[^\S\n]"  # a space that is not a line break: a date never spans two lines
 _DAY = r"\d{1,2}(?:st|nd|rd|th)?"
-_DAYS = rf"{_DAY}(?:\s*[-–]\s*{_DAY})?"
+_DAYS = rf"{_DAY}(?:{_S}*[-–]{_S}*{_DAY})?"
 _ORDINAL = r"(?i:first|second|third|fourth|1st|2nd|3rd|4th)"
 # A two-digit year counts only with an apostrophe ('24) or glued to Q/H/FY (3Q24, FY24),
 # so "first quarter 12 stores" is left alone.
@@ -22,26 +24,28 @@ _FISCAL_YEAR = rf"(?:{_YEAR}|['’]\d{{2}})"
 # Order matters: longer forms first, so "March 5, 2024" is one [DATE], not "[DATE], [DATE]".
 _PATTERNS = [
     # March 5, 2024 / Feb. 7, 2022 / March 5-7 / March 5th
-    rf"\b{_MONTH}\s+{_DAYS}\b(?:,?\s*{_YEAR}\b)?",
-    # 5 March 2024
-    rf"\b{_DAYS}\s+{_MONTH}(?:,?\s*{_YEAR}\b)?",
+    rf"\b{_MONTH}{_S}+{_DAYS}\b(?:,?{_S}*{_YEAR}\b)?",
+    # 5 March 2024 (not the "1" of "Exhibit 99.1" before a month on the next line)
+    rf"(?<![\d.]){_DAYS}{_S}+{_MONTH}(?:,?{_S}*{_YEAR}\b)?",
     # March 2024 / March of 2024
-    rf"\b{_MONTH}(?:\s+(?i:of))?,?\s+{_YEAR}\b",
+    rf"\b{_MONTH}(?:{_S}+(?i:of))?,?{_S}+{_YEAR}\b",
     # 3/5/2024, 03/05/24, 3-5-2024, 2024-03-05
     r"\b\d{1,2}[/-]\d{1,2}[/-](?:\d{4}|\d{2})\b",
     r"\b\d{4}-\d{2}-\d{2}\b",
     # third quarter of fiscal 2024 / fourth-quarter 2023 / first half of 2024
-    rf"\b{_ORDINAL}[\s-]+(?i:quarter|half)\s+(?i:of\s+)?(?i:fiscal\s+(?:year\s+)?)?{_FISCAL_YEAR}\b",
+    rf"\b{_ORDINAL}(?:{_S}|-)+(?i:quarter|half){_S}+(?i:of{_S}+)?(?i:fiscal{_S}+(?:year{_S}+)?)?{_FISCAL_YEAR}\b",
     # Q3 2024 / Q3'24 / 3Q24 / Q3 FY24 / H1 2024 / 1H24
-    rf"\b(?:Q[1-4]|[1-4]Q|H[12]|[1-4]H)(?:\s*(?:FY\s*)?{_FISCAL_YEAR}|\s*FY\s*\d{{2}}|(?:FY)?\d{{2}})\b",
+    rf"\b(?:Q[1-4]|[1-4]Q|H[12]|[1-4]H)(?:{_S}*(?:FY{_S}*)?{_FISCAL_YEAR}|{_S}*FY{_S}*\d{{2}}|(?:FY)?\d{{2}})\b",
     # FY24 / FY 2024 / FY'24
-    rf"\bFY\s*(?:{_FISCAL_YEAR}|\d{{2}})\b",
+    rf"\bFY{_S}*(?:{_FISCAL_YEAR}|\d{{2}})\b",
     # fiscal 2024 / fiscal year 2024 / fiscal '24
-    rf"\b(?i:fiscal\s+(?:year\s+)?){_FISCAL_YEAR}\b",
+    rf"\b(?i:fiscal{_S}+(?:year{_S}+)?){_FISCAL_YEAR}\b",
     # 2024-25 / 2024/25: the second part would give the year away
-    rf"\b{_YEAR}\s*[-–/]\s*\d{{2}}\b",
+    rf"\b{_YEAR}{_S}*[-–/]{_S}*\d{{2}}\b",
     # any other year from 1990 to 2029
     rf"\b{_YEAR}\b",
+    # a month on its own ("In March, the company..."): it still narrows the date
+    r"\b(?:" + "|".join(n for m in _MONTH_NAMES[:12] for n in (m, m.upper())) + r")\b",
 ]
 _DATE_RE = re.compile("|".join(f"(?:{p})" for p in _PATTERNS))
 
@@ -56,7 +60,8 @@ def redact_dates(text: str) -> str:
 
 _SUFFIXES = {
     "inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "llc",
-    "lp", "l.p", "plc", "holdings", "holding", "group", "n.v", "nv", "s.a", "sa", "ag", "se",
+    "lp", "l.p", "plc", "pbc", "holdings", "holding", "group", "n.v", "nv", "s.a", "sa", "ag",
+    "se",
 }  # fmt: skip
 # First words too generic to mask on their own ("First Solar" must not mask every "First").
 _GENERIC = {
@@ -94,21 +99,36 @@ _SUFFIX_RE = (
 )
 # A word ending inside a web or email address: ir.tetratech.com, jane@tetratech.com.
 _ADDRESS_TAIL = r"[\w-]*(?:\.[A-Za-z][\w-]*)+(?:/[\w./-]*\w)?"
+_TICKER_AT_EXCHANGE = re.compile(rf"({_EXCHANGES}\s*:\s*)([A-Z][A-Z.]{{0,5}})\b")
 
 
-def mask_company(text: str, name: str, ticker: str) -> str:
-    """Replace the company's name, its short forms, its ticker and its web addresses."""
-    forms = name_forms(name)
+def _word_pattern(word: str) -> str:
+    # The SEC writes "Falcon's" and "&"; releases often write "Falcon’s" and "and".
+    if word in ("&", "and", "AND"):
+        return r"(?:&|and)"
+    return re.escape(word).replace("'", "['’]")
+
+
+def mask_company(text: str, names: list[str], ticker: str) -> str:
+    """Replace the company's names (current and former), short forms, tickers and web addresses.
+
+    Any ticker printed next to an exchange name is masked everywhere, which also catches the
+    company's former tickers.
+    """
+    forms = sorted({f for name in names for f in name_forms(name)}, key=len, reverse=True)
     for form in forms:  # longest first, so "Tetra Tech, Inc." is one marker
-        words = r"\s+".join(re.escape(w) for w in form.split())
+        words = r"\s+".join(_word_pattern(w) for w in form.split())
         pattern = rf"(?<!\w){words}(?!\w){_SUFFIX_RE}"
         text = re.sub(pattern, _capitalised, text, flags=re.IGNORECASE)
     for squashed in {re.sub(r"[^a-z0-9]", "", f.lower()) for f in forms}:
-        if len(squashed) >= 4:
-            address = rf"[\w.@-]*{squashed}{_ADDRESS_TAIL}"
+        if len(squashed) >= 3:
+            # The name must start the address or follow a dot, @ or slash: ir.kla.com, not
+            # oklahoma.gov.
+            address = rf"(?<![\w.@/-])(?:[\w.-]*[.@/])?{squashed}{_ADDRESS_TAIL}"
             text = re.sub(address, COMPANY, text, flags=re.IGNORECASE)
-    symbol = re.escape(ticker)
-    text = re.sub(rf"({_EXCHANGES}\s*:\s*){symbol}\b", rf"\g<1>{COMPANY}", text)
-    if len(ticker) >= 3:  # shorter tickers (F, ON, IT) are ordinary words; masked only above
-        text = re.sub(rf"(?<![\w$.]){symbol}(?!\w)", COMPANY, text)
+    symbols = {ticker} | {m.group(2) for m in _TICKER_AT_EXCHANGE.finditer(text)}
+    text = _TICKER_AT_EXCHANGE.sub(rf"\g<1>{COMPANY}", text)
+    for symbol in symbols:
+        if len(symbol) >= 3:  # shorter tickers (F, ON, IT) are ordinary words
+            text = re.sub(rf"(?<![\w$.]){re.escape(symbol)}(?!\w)", COMPANY, text)
     return text
