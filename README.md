@@ -34,3 +34,15 @@ The label is the stock's return minus SPY's, from the close before the filing da
 | `data/build_report.json` | candidates, rejections by reason and shortfall per month, and the manifest's SHA-256 |
 
 Raw prices are not committed. Rerunning the build downloads the same filings and prices and should reproduce the manifest's hash.
+
+## Running the models
+
+Install [Ollama](https://ollama.com), start it with `ollama serve`, and pull the five models as described in [models/README.md](models/README.md). Then run any model on any task:
+
+```sh
+python -m market_memory.runner gemma-3-12b t1
+```
+
+The tasks are `t1` (date the release), `t2` (did the stock beat the S&P 500 over the next week, company named) and `t3` (the same question, company masked). The models are `llama-3.1-8b`, `gemma-3-4b`, `gemma-3-12b`, `olmo-3-7b` and `qwen-3.5-9b`. Every request uses temperature 0, seed 0 and thinking off.
+
+Answers are written to `results/<task>/<model>.jsonl`, one line per release, with the raw answer, the parsed answer, the model's digest and the Ollama version. A run that is stopped can be started again and picks up where it left off. `--limit N` runs only the first N releases of a fixed random order, and `--shard i/n` lets several machines split the sample; their files are combined by concatenation.
