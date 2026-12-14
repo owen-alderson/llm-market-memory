@@ -29,9 +29,11 @@ _PATTERNS = [
     rf"(?<![\d.]){_DAYS}{_S}+{_MONTH}(?:,?{_S}*{_YEAR}\b)?",
     # March 2024 / March of 2024
     rf"\b{_MONTH}(?:{_S}+(?i:of))?,?{_S}+{_YEAR}\b",
-    # 3/5/2024, 03/05/24, 3-5-2024, 2024-03-05
+    # 3/5/2024, 03/05/24, 3-5-2024, 2024-03-05, 04.27.2022
     r"\b\d{1,2}[/-]\d{1,2}[/-](?:\d{4}|\d{2})\b",
     r"\b\d{4}-\d{2}-\d{2}\b",
+    # 04.27.2022 (but not phone numbers such as 952.417.3733)
+    r"(?<![\d.])\d{1,2}\.\d{1,2}\.(?:\d{4}|\d{2})(?![\d.]\d)",
     # third quarter of fiscal 2024 / fourth-quarter 2023 / first half of 2024
     rf"\b{_ORDINAL}(?:{_S}|-)+(?i:quarter|half){_S}+(?i:of{_S}+)?(?i:fiscal{_S}+(?:year{_S}+)?)?{_FISCAL_YEAR}\b",
     # Q3 2024 / Q3'24 / 3Q24 / Q3 FY24 / H1 2024 / 1H24

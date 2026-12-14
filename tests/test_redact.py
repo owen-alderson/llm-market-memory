@@ -18,6 +18,7 @@ from market_memory.redact import redact_dates
         "3/5/2024",
         "03/05/24",
         "2024-03-05",
+        "04.27.2022",
         "Q3 2024",
         "Q3'24",
         "3Q24",
@@ -56,6 +57,8 @@ def test_dates_inside_a_sentence():
         "up 16% Y/Y",
         "the third quarter",
         "Exhibit 99.1",
+        "Phone 952.417.3733",
+        "1.980.999.5168",
     ],
 )
 def test_text_that_is_not_a_year_is_kept(text):
