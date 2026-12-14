@@ -52,3 +52,63 @@ _EDGAR_HEADER = re.compile(r"\AEX-\S+\s+\d+\s+\S+.*\n")
 
 def redact_dates(text: str) -> str:
     return _DATE_RE.sub(DATE, _EDGAR_HEADER.sub("", text))
+
+
+_SUFFIXES = {
+    "inc", "incorporated", "corp", "corporation", "co", "company", "ltd", "limited", "llc",
+    "lp", "l.p", "plc", "holdings", "holding", "group", "n.v", "nv", "s.a", "sa", "ag", "se",
+}  # fmt: skip
+# First words too generic to mask on their own ("First Solar" must not mask every "First").
+_GENERIC = {
+    "american", "national", "first", "general", "united", "international", "global",
+    "pacific", "atlantic", "southern", "northern", "western", "eastern", "new", "great",
+    "central", "community", "capital", "financial", "energy", "health", "home", "life",
+}  # fmt: skip
+_EXCHANGES = r"(?:NYSE American|NYSE Arca|NYSE|Nasdaq|NASDAQ|AMEX|CBOE|OTCQX|OTCQB|OTC|TSX)"
+
+
+def name_forms(name: str) -> list[str]:
+    """The name without suffixes such as Inc. or Corp., and its distinctive first word."""
+    words = re.sub(r"/[A-Za-z]{2,}/?", " ", name).replace(",", " ").split()
+    while words and words[-1].lower().rstrip(".") in _SUFFIXES:
+        words.pop()
+    if words and words[0].lower() == "the":
+        words.pop(0)
+    forms = [" ".join(words)]
+    first = words[0] if words else ""
+    if len(words) > 1 and len(first) >= 4 and first.lower() not in _GENERIC:
+        forms.append(first)
+    return [f for f in forms if len(f) >= 3]
+
+
+def _capitalised(match: re.Match) -> str:
+    # The name matches whatever its case, but only where it starts with a capital:
+    # "Target" is the company, "target" is an ordinary word.
+    return COMPANY if match.group(0)[0].isupper() else match.group(0)
+
+
+_SUFFIX_RE = (
+    r"(?:,?\s+(?i:"
+    + "|".join(re.escape(x) for x in sorted(_SUFFIXES, key=len, reverse=True))
+    + r")\.?(?!\w))*"
+)
+# A word ending inside a web or email address: ir.tetratech.com, jane@tetratech.com.
+_ADDRESS_TAIL = r"[\w-]*(?:\.[A-Za-z][\w-]*)+(?:/[\w./-]*\w)?"
+
+
+def mask_company(text: str, name: str, ticker: str) -> str:
+    """Replace the company's name, its short forms, its ticker and its web addresses."""
+    forms = name_forms(name)
+    for form in forms:  # longest first, so "Tetra Tech, Inc." is one marker
+        words = r"\s+".join(re.escape(w) for w in form.split())
+        pattern = rf"(?<!\w){words}(?!\w){_SUFFIX_RE}"
+        text = re.sub(pattern, _capitalised, text, flags=re.IGNORECASE)
+    for squashed in {re.sub(r"[^a-z0-9]", "", f.lower()) for f in forms}:
+        if len(squashed) >= 4:
+            address = rf"[\w.@-]*{squashed}{_ADDRESS_TAIL}"
+            text = re.sub(address, COMPANY, text, flags=re.IGNORECASE)
+    symbol = re.escape(ticker)
+    text = re.sub(rf"({_EXCHANGES}\s*:\s*){symbol}\b", rf"\g<1>{COMPANY}", text)
+    if len(ticker) >= 3:  # shorter tickers (F, ON, IT) are ordinary words; masked only above
+        text = re.sub(rf"(?<![\w$.]){symbol}(?!\w)", COMPANY, text)
+    return text
