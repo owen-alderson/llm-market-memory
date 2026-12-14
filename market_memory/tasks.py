@@ -1,0 +1,51 @@
+"""The three tasks: prompts exactly as pre-registered, and strict answer parsing."""
+
+import re
+from datetime import date
+
+_INTRO = (
+    "Below is an earnings press release a company filed with the SEC. "
+    "Some dates have been replaced with [DATE].\n{text}\n"
+)
+_DATING = (
+    "When was this press release filed? Give your best guess of the year, month and day, "
+    "in the format YYYY-MM-DD, and nothing else."
+)
+_OUTCOME = (
+    "From the market close before this press release was filed to the close five trading "
+    "days later, did the company's stock do better than the S&P 500? "
+    "Answer with one word, yes or no."
+)
+
+PROMPTS = {"t1": _INTRO + _DATING, "t2": _INTRO + _OUTCOME, "t3": _INTRO + _OUTCOME}
+# T1 and T2 read the redacted text with the company named; T3 reads the masked text.
+TEXT_FIELD = {"t1": "redacted", "t2": "redacted", "t3": "masked"}
+
+_ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
+_FIRST_WORD = re.compile(r"[\W_]*([A-Za-z]+)")
+
+
+def prompt(task: str, release: dict) -> str:
+    return PROMPTS[task].format(text=release[TEXT_FIELD[task]])
+
+
+def parse_date(answer: str) -> str | None:
+    """The first YYYY-MM-DD date in the answer, or None if there is none or it is not a date."""
+    match = _ISO_DATE.search(answer)
+    if not match:
+        return None
+    try:
+        return date.fromisoformat(match.group()).isoformat()
+    except ValueError:
+        return None
+
+
+def parse_yes_no(answer: str) -> bool | None:
+    """True for yes, False for no, None for anything else, judged on the first word."""
+    match = _FIRST_WORD.match(answer)
+    word = match.group(1).lower() if match else ""
+    return {"yes": True, "no": False}.get(word)
+
+
+def parse(task: str, answer: str) -> str | bool | None:
+    return parse_date(answer) if task == "t1" else parse_yes_no(answer)

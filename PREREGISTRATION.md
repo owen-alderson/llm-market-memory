@@ -116,3 +116,21 @@ Ng, N. (2026). *What Do LLMs Remember About the Markets?* Citadel, Global Quanti
 One eligibility rule is added: a release must have at least 500 characters of text after conversion. One release in the audit sample was published as an image and converts to no text.
 
 **Amendment 2 (2026-12-14, before any label was computed or any model was run).** The sample ends on 2026-11-27 instead of 2026-11-30. A filing's label needs closes up to ten trading days after it, and for filings dated 28 to 30 November that is 14 December, the day the dataset was built, before that day's close. Ending the sample on 27 November lets the dataset be built from prices that already exist. It removes 5 of the 74,168 candidate filings.
+
+**Amendment 3 (2026-12-14, before any model was run on the sample).** The study uses five models, one more than the four allowed above. No open-weight model of 14B parameters or fewer has a training cutoff after January 2025 stated by its maker. Qwen 3.5 states none. It is added so that one model may know about 2025, and its release in February 2026 is an upper bound on its cutoff. Its effective cutoff is found from RQ2 alone. The documented cutoffs therefore span December 2023 to December 2024, not 2023 to 2026 as hoped above. Every model still has more than 20 months of releases after its stated cutoff.
+
+| Model | Ollama name | Digest | Stated cutoff | Source |
+|---|---|---|---|---|
+| Llama 3.1 8B Instruct | `hf.co/bartowski/Meta-Llama-3.1-8B-Instruct-GGUF:Q4_K_M` | `c584bf675053bf17129be98a7c48fbff6cbc1d2d4a4f5e94356f0f84171ba11d` | December 2023 | huggingface.co/meta-llama/Llama-3.1-8B-Instruct |
+| Gemma 3 4B | `hf.co/unsloth/gemma-3-4b-it-GGUF:Q4_K_M` | `aa2f67517baa2b0bd1b8b50fe390a33dbb36eaf2939f72ebbd7479f405b9ded2` | August 2024 | gemma.ai/models/gemma-3 |
+| Gemma 3 12B | `hf.co/unsloth/gemma-3-12b-it-GGUF:Q4_K_M` | `547303af4e80be0ca4af0ca2e6254e139e7ec3fb1871d77457949f53f3b3d54b` | August 2024 | gemma.ai/models/gemma-3 |
+| OLMo 3 7B Instruct | `olmo-3-7b-instruct-patched` | `934b6d73fdd061c20be401a8bdfb216033f318aa23eabeff4fa3b5397687cc1a` | December 2024 | huggingface.co/allenai/Olmo-3-7B-Instruct |
+| Qwen 3.5 9B | `hf.co/unsloth/Qwen3.5-9B-GGUF:Q4_K_M` | `0c8756d182362a618011b3c184b853909f9a4cac31f0eaf27700dbf1b345d5ca` | not stated; released February 2026 | huggingface.co/Qwen/Qwen3.5-9B |
+
+All five are quantised to Q4_K_M and run with Ollama 0.40.22 on an 18 GB Apple M3 Pro. The two Gemma 3 sizes are the same-family pair for RQ5. OLMo 3 is the model with public training data (Dolma 3).
+
+OLMo 3's GGUF is copied with one line of its chat template changed, because the template as shipped does not load in this version of Ollama. The change does not alter the prompt the model sees. The steps are in `models/README.md`.
+
+Each prompt is sent as a single user message with no system prompt. Llama and Gemma are formatted with Ollama's standard templates for those families, and Qwen and OLMo with the templates embedded in their GGUF files. Meta's own Llama 3.1 template adds a system header with a fixed "Today Date"; Ollama's leaves it out, so no prompt states a date. OLMo's template adds its default system prompt, which contains no date.
+
+Generation settings for every model and task: temperature 0, seed 0, thinking off, a context of 4,096 tokens and at most 64 answer tokens. Before this amendment, each model was sent only short test prompts unrelated to the sample, to check that it loads, answers and does not think.
