@@ -23,7 +23,9 @@ from market_memory import prices, sec
 from market_memory.redact import MAX_CHARS, mask_company, redact_dates
 from market_memory.text import decode, html_to_text
 
-START, END = date(2022, 1, 1), date(2026, 11, 30)
+# Ends on Nov 27, not Nov 30 (Amendment 2): the build ran before the Dec 14 close that
+# filings from Nov 28 to 30 need.
+START, END = date(2022, 1, 1), date(2026, 11, 27)
 PER_MONTH = 40
 MIN_CHARS = 500  # Amendment 1: releases published as images convert to almost no text
 SEED = 0

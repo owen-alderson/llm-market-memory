@@ -22,7 +22,7 @@ The SEC asks every automated client to identify itself with a name and email, an
 python -m market_memory.dataset
 ```
 
-This draws the sample defined in [PREREGISTRATION.md](PREREGISTRATION.md): for each month from January 2022 to November 2026, 40 earnings releases (8-K Item 2.02, Exhibit 99.1) chosen at random with seed 0, at most one per company. A release is eligible if its company is in the SEC ticker list, its text is at least 500 characters long, and Yahoo Finance has adjusted closes for the stock on every trading day from 10 days before to 10 days after the filing.
+This draws the sample defined in [PREREGISTRATION.md](PREREGISTRATION.md): for each month from January 2022 to November 2026 (ending on November 27), 40 earnings releases (8-K Item 2.02, Exhibit 99.1) chosen at random with seed 0, at most one per company. A release is eligible if its company is in the SEC ticker list, its text is at least 500 characters long, and Yahoo Finance has adjusted closes for the stock on every trading day from 10 days before to 10 days after the filing.
 
 The label is the stock's return minus SPY's, from the close before the filing day to the close five trading days after it. A release is labelled `beat` if that abnormal return is above zero.
 
