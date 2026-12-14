@@ -20,10 +20,15 @@ ARCHIVES_URL = "https://www.sec.gov/Archives/edgar/data/{cik}/{folder}/{name}"
 
 USER_AGENT_VAR = "MARKET_MEMORY_USER_AGENT"
 MIN_INTERVAL = 0.11  # the SEC allows at most 10 requests a second
+RETRY_WAITS = (2, 8, 30)  # seconds to wait before each retry of a transient failure
 
 
 class SecError(Exception):
     pass
+
+
+class TransientSecError(SecError):
+    """A failure worth retrying: a dropped connection, a timeout, 429 or a server error."""
 
 
 def user_agent() -> str:
@@ -48,9 +53,12 @@ def _urllib_fetch(url: str, headers: dict) -> bytes:
                 body = gzip.decompress(body)
             return body
     except urllib.error.HTTPError as e:
-        raise SecError(_http_message(e.code, url)) from e
+        error = TransientSecError if e.code == 429 or e.code >= 500 else SecError
+        raise error(_http_message(e.code, url)) from e
     except urllib.error.URLError as e:
-        raise SecError(f"Could not reach the SEC ({e.reason}).") from e
+        raise TransientSecError(f"Could not reach the SEC ({e.reason}).") from e
+    except OSError as e:  # a timeout or reset while reading the body
+        raise TransientSecError(f"The connection to the SEC failed ({e}).") from e
 
 
 def _http_message(code: int, url: str) -> str:
@@ -98,8 +106,15 @@ class Sec:
             wait = MIN_INTERVAL - (self._clock() - self._last_request)
             if wait > 0:
                 self._sleep(wait)
+        headers = {"User-Agent": self.user_agent, "Accept-Encoding": "gzip"}
+        for wait in RETRY_WAITS:
+            self._last_request = self._clock()
+            try:
+                return self._fetch(url, headers)
+            except TransientSecError:
+                self._sleep(wait)
         self._last_request = self._clock()
-        return self._fetch(url, {"User-Agent": self.user_agent, "Accept-Encoding": "gzip"})
+        return self._fetch(url, headers)
 
 
 @dataclass(frozen=True)

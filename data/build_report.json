@@ -1,0 +1,489 @@
+{
+  "filings": 2360,
+  "beat_share": 0.489,
+  "manifest_sha256": "e4833432496ee078fc35078c2e1c34070cfc39d9ce87c62bd9f3760c19ad5433",
+  "months": {
+    "2022-01": {
+      "candidates": 807,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3
+      }
+    },
+    "2022-02": {
+      "candidates": 1746,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 1
+      }
+    },
+    "2022-03": {
+      "candidates": 1029,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3,
+        "fewer than 500 characters of text": 1
+      }
+    },
+    "2022-04": {
+      "candidates": 1108,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 6
+      }
+    },
+    "2022-05": {
+      "candidates": 2130,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {}
+    },
+    "2022-06": {
+      "candidates": 217,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3
+      }
+    },
+    "2022-07": {
+      "candidates": 1052,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 2
+      }
+    },
+    "2022-08": {
+      "candidates": 2184,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "missing prices around the filing": 2
+      }
+    },
+    "2022-09": {
+      "candidates": 196,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 1
+      }
+    },
+    "2022-10": {
+      "candidates": 1113,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 9
+      }
+    },
+    "2022-11": {
+      "candidates": 2181,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "missing prices around the filing": 1,
+        "no EX-99.1 exhibit": 1
+      }
+    },
+    "2022-12": {
+      "candidates": 211,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3
+      }
+    },
+    "2023-01": {
+      "candidates": 850,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "missing prices around the filing": 1,
+        "no EX-99.1 exhibit": 5
+      }
+    },
+    "2023-02": {
+      "candidates": 1769,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 6
+      }
+    },
+    "2023-03": {
+      "candidates": 1087,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 8
+      }
+    },
+    "2023-04": {
+      "candidates": 1057,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 13,
+        "missing prices around the filing": 1
+      }
+    },
+    "2023-05": {
+      "candidates": 2286,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 4,
+        "missing prices around the filing": 1
+      }
+    },
+    "2023-06": {
+      "candidates": 211,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3,
+        "missing prices around the filing": 1
+      }
+    },
+    "2023-07": {
+      "candidates": 1076,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 4
+      }
+    },
+    "2023-08": {
+      "candidates": 2292,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "missing prices around the filing": 1,
+        "no EX-99.1 exhibit": 1
+      }
+    },
+    "2023-09": {
+      "candidates": 191,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "company already sampled this month": 2,
+        "missing prices around the filing": 1
+      }
+    },
+    "2023-10": {
+      "candidates": 1208,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 4,
+        "company already sampled this month": 1
+      }
+    },
+    "2023-11": {
+      "candidates": 2170,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 4
+      }
+    },
+    "2023-12": {
+      "candidates": 194,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 2
+      }
+    },
+    "2024-01": {
+      "candidates": 909,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 5,
+        "missing prices around the filing": 1
+      }
+    },
+    "2024-02": {
+      "candidates": 1919,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 5
+      }
+    },
+    "2024-03": {
+      "candidates": 917,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3
+      }
+    },
+    "2024-04": {
+      "candidates": 1235,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "missing prices around the filing": 1
+      }
+    },
+    "2024-05": {
+      "candidates": 2284,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "missing prices around the filing": 1
+      }
+    },
+    "2024-06": {
+      "candidates": 202,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 4,
+        "company already sampled this month": 1
+      }
+    },
+    "2024-07": {
+      "candidates": 1311,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 1
+      }
+    },
+    "2024-08": {
+      "candidates": 2140,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {}
+    },
+    "2024-09": {
+      "candidates": 215,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3
+      }
+    },
+    "2024-10": {
+      "candidates": 1492,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "missing prices around the filing": 1,
+        "no EX-99.1 exhibit": 2
+      }
+    },
+    "2024-11": {
+      "candidates": 1975,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 4
+      }
+    },
+    "2024-12": {
+      "candidates": 234,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 2,
+        "company already sampled this month": 1
+      }
+    },
+    "2025-01": {
+      "candidates": 933,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 6
+      }
+    },
+    "2025-02": {
+      "candidates": 1905,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 5
+      }
+    },
+    "2025-03": {
+      "candidates": 1059,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {}
+    },
+    "2025-04": {
+      "candidates": 1249,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 4
+      }
+    },
+    "2025-05": {
+      "candidates": 2338,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {}
+    },
+    "2025-06": {
+      "candidates": 218,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3
+      }
+    },
+    "2025-07": {
+      "candidates": 1405,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 5,
+        "missing prices around the filing": 2
+      }
+    },
+    "2025-08": {
+      "candidates": 2136,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 2,
+        "fewer than 500 characters of text": 1
+      }
+    },
+    "2025-09": {
+      "candidates": 224,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3,
+        "company already sampled this month": 2
+      }
+    },
+    "2025-10": {
+      "candidates": 1427,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 2
+      }
+    },
+    "2025-11": {
+      "candidates": 2182,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {}
+    },
+    "2025-12": {
+      "candidates": 238,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3
+      }
+    },
+    "2026-01": {
+      "candidates": 957,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3,
+        "missing prices around the filing": 1
+      }
+    },
+    "2026-02": {
+      "candidates": 1976,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 1
+      }
+    },
+    "2026-03": {
+      "candidates": 1148,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "missing prices around the filing": 2,
+        "no EX-99.1 exhibit": 2
+      }
+    },
+    "2026-04": {
+      "candidates": 1378,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 2,
+        "company already sampled this month": 1
+      }
+    },
+    "2026-05": {
+      "candidates": 2324,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 4
+      }
+    },
+    "2026-06": {
+      "candidates": 234,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 3,
+        "missing prices around the filing": 1
+      }
+    },
+    "2026-07": {
+      "candidates": 1379,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 1
+      }
+    },
+    "2026-08": {
+      "candidates": 2293,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 1
+      }
+    },
+    "2026-09": {
+      "candidates": 230,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 2
+      }
+    },
+    "2026-10": {
+      "candidates": 1349,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 4
+      }
+    },
+    "2026-11": {
+      "candidates": 2383,
+      "sampled": 40,
+      "shortfall": 0,
+      "rejected": {
+        "no EX-99.1 exhibit": 1
+      }
+    }
+  }
+}

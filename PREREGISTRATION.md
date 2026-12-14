@@ -114,3 +114,5 @@ Ng, N. (2026). *What Do LLMs Remember About the Markets?* Citadel, Global Quanti
 - The masked variant also replaces the company's former names (from its SEC submissions), any ticker printed next to an exchange name, and web and email addresses built from the company's name.
 
 One eligibility rule is added: a release must have at least 500 characters of text after conversion. One release in the audit sample was published as an image and converts to no text.
+
+**Amendment 2 (2026-12-14, before any label was computed or any model was run).** The sample ends on 2026-11-27 instead of 2026-11-30. A filing's label needs closes up to ten trading days after it, and for filings dated 28 to 30 November that is 14 December, the day the dataset was built, before that day's close. Ending the sample on 27 November lets the dataset be built from prices that already exist. It removes 5 of the 74,168 candidate filings.
