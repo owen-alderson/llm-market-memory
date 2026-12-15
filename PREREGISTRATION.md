@@ -134,3 +134,11 @@ OLMo 3's GGUF is copied with one line of its chat template changed, because the 
 Each prompt is sent as a single user message with no system prompt. Llama and Gemma are formatted with Ollama's standard templates for those families, and Qwen and OLMo with the templates embedded in their GGUF files. Meta's own Llama 3.1 template adds a system header with a fixed "Today Date"; Ollama's leaves it out, so no prompt states a date. OLMo's template adds its default system prompt, which contains no date.
 
 Generation settings for every model and task: temperature 0, seed 0, thinking off, a context of 4,096 tokens and at most 64 answer tokens. Before this amendment, each model was sent only short test prompts unrelated to the sample, to check that it loads, answers and does not think.
+
+**Amendment 4 (2026-12-15, made after Llama 3.1 8B's T1, T2 and T3 results were seen, and before any other model was run on T2 or T3).** Llama 3.1 8B answered "no" to 98% of T2 and T3 prompts, in every year of the sample. Its accuracy is therefore the share of releases that did not beat the market, and its yes/no answers say almost nothing about whether it remembers outcomes. The metrics and primary tests above are unchanged and will be reported as registered. This amendment adds a secondary measure, which is post hoc and will be labelled as such wherever it is reported.
+
+For T2 and T3, each request also asks Ollama for the log-probabilities of the 10 most likely tokens at each position of the answer. At the first token of the answer that contains a letter (the token the parsing rule reads), P(yes) is the total probability of the tokens that read "yes" once case and punctuation are ignored, divided by that total plus the same total for "no". If neither appears, P(yes) is missing. Asking for log-probabilities does not change the prompt, the settings or the answer.
+
+Outcome discrimination is the area under the ROC curve (AUC) of P(yes) against the label, where 0.5 means no information. H3, H1 and H4 are also tested with AUC in place of accuracy, with the same periods, the same block bootstrap and one-sided tests, and Holm's correction applied across these post-hoc tests separately from the primary ones.
+
+Llama 3.1 8B's T2 and T3 runs are repeated with this recording. Its answers must match those of the first run; any that differ are reported.
