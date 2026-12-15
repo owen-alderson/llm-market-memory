@@ -1,9 +1,18 @@
+import math
 import re
 from pathlib import Path
 
 import pytest
 
-from market_memory.tasks import PROMPTS, parse, parse_date, parse_yes_no, prompt
+from market_memory.tasks import (
+    PROMPTS,
+    first_word_logprobs,
+    p_yes,
+    parse,
+    parse_date,
+    parse_yes_no,
+    prompt,
+)
 
 PREREGISTRATION = Path(__file__).parent.parent / "PREREGISTRATION.md"
 
@@ -63,3 +72,23 @@ def test_parse_yes_no(answer, expected):
 def test_parse_picks_the_parser_by_task():
     assert parse("t1", "2025-06-30") == "2025-06-30"
     assert parse("t2", "no") is False and parse("t3", "yes") is True
+
+
+def position(token, tops):
+    return {"token": token, "top_logprobs": [{"token": t, "logprob": lp} for t, lp in tops]}
+
+
+def test_first_word_logprobs_skips_tokens_without_letters():
+    logprobs = [position("**", [("**", -0.1)]), position("No", [("No", -0.2), ("Yes", -1.8)])]
+    assert first_word_logprobs(logprobs) == {"No": -0.2, "Yes": -1.8}
+    assert first_word_logprobs([position(" ", [(" ", 0.0)])]) == {}
+
+
+def test_p_yes_pools_case_and_punctuation_variants():
+    top = {"Yes": math.log(0.2), " yes": math.log(0.1), "No": math.log(0.5), "NO.": math.log(0.1)}
+    assert p_yes(top) == pytest.approx(0.3 / 0.9)
+
+
+def test_p_yes_is_missing_when_neither_word_is_in_the_top_tokens():
+    assert p_yes({"Based": -0.1, "The": -2.0}) is None
+    assert p_yes({}) is None
