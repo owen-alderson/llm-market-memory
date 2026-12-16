@@ -1,5 +1,6 @@
 """The three tasks: prompts exactly as pre-registered, and strict answer parsing."""
 
+import math
 import re
 from datetime import date
 
@@ -49,3 +50,22 @@ def parse_yes_no(answer: str) -> bool | None:
 
 def parse(task: str, answer: str) -> str | bool | None:
     return parse_date(answer) if task == "t1" else parse_yes_no(answer)
+
+
+def first_word_logprobs(logprobs: list[dict]) -> dict[str, float]:
+    """The top log-probabilities at the first answer token that contains a letter."""
+    for position in logprobs:
+        if re.search(r"[A-Za-z]", position["token"]):
+            return {top["token"]: top["logprob"] for top in position["top_logprobs"]}
+    return {}
+
+
+def p_yes(top: dict[str, float]) -> float | None:
+    """P(yes) / (P(yes) + P(no)) over tokens that read yes or no, ignoring case and punctuation."""
+    totals = {"yes": 0.0, "no": 0.0}
+    for token, logprob in top.items():
+        word = re.sub(r"[\W_]", "", token).lower()
+        if word in totals:
+            totals[word] += math.exp(logprob)
+    total = totals["yes"] + totals["no"]
+    return totals["yes"] / total if total else None

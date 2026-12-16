@@ -1,4 +1,5 @@
 import json
+import math
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -27,9 +28,20 @@ class FakeOllama(BaseHTTPRequestHandler):
         self.requests.append(body)
         text = body["messages"][0]["content"]
         answer = "2024-05-0" + text.split("filing ")[1][0] if "YYYY" in text else "Yes."
+        logprobs = [
+            {
+                "token": "Yes",
+                "logprob": -0.1,
+                "top_logprobs": [
+                    {"token": "Yes", "logprob": -0.1},
+                    {"token": "No", "logprob": -2.5},
+                ],
+            }
+        ]
         self.reply(
             {
                 "message": {"role": "assistant", "content": answer},
+                **({"logprobs": logprobs} if body.get("logprobs") else {}),
                 "done_reason": "stop",
                 "prompt_eval_count": self.prompt_tokens,
                 "eval_count": 4,
@@ -136,3 +148,15 @@ def test_stops_when_a_prompt_may_not_fit_the_context(client, tmp_path):
 def test_a_model_missing_from_ollama_is_an_error(client, tmp_path):
     with pytest.raises(RuntimeError, match="not in Ollama"):
         run(client, "gemma-3-4b", "t1", RELEASES, tmp_path / "t1.jsonl", log=quiet)
+
+
+def test_outcome_tasks_record_p_yes_and_dating_does_not(client, tmp_path):
+    run(client, MODEL, "t1", RELEASES[:1], tmp_path / "t1.jsonl", log=quiet)
+    run(client, MODEL, "t2", RELEASES[:1], tmp_path / "t2.jsonl", log=quiet)
+    dating, outcome = FakeOllama.requests
+    assert "logprobs" not in dating
+    assert outcome["logprobs"] is True and outcome["top_logprobs"] == 10
+    assert "p_yes" not in lines(tmp_path / "t1.jsonl")[0]
+    row = lines(tmp_path / "t2.jsonl")[0]
+    assert row["first_word_logprobs"] == {"Yes": -0.1, "No": -2.5}
+    assert row["p_yes"] == pytest.approx(1 / (1 + math.exp(-2.4)))

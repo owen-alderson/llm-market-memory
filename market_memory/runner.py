@@ -16,7 +16,7 @@ import urllib.request
 from pathlib import Path
 
 from market_memory.dataset import DATA_DIR
-from market_memory.tasks import PROMPTS, parse, prompt
+from market_memory.tasks import PROMPTS, first_word_logprobs, p_yes, parse, prompt
 
 OLLAMA_URL = "http://localhost:11434"
 RESULTS_DIR = Path("results")
@@ -30,6 +30,8 @@ MODELS = {
     "qwen-3.5-9b": "hf.co/unsloth/Qwen3.5-9B-GGUF:Q4_K_M",
 }
 OPTIONS = {"temperature": 0, "seed": 0, "num_ctx": 4096, "num_predict": 64}
+# Amendment 4: the outcome tasks also record the top log-probabilities of the answer.
+TOP_LOGPROBS = 10
 
 
 class Ollama:
@@ -54,17 +56,17 @@ class Ollama:
                 return model["digest"]
         raise RuntimeError(f"{name} is not in Ollama; see models/README.md")
 
-    def chat(self, name: str, content: str) -> dict:
-        return self._call(
-            "/api/chat",
-            {
-                "model": name,
-                "messages": [{"role": "user", "content": content}],
-                "stream": False,
-                "think": False,
-                "options": OPTIONS,
-            },
-        )
+    def chat(self, name: str, content: str, logprobs: bool = False) -> dict:
+        body = {
+            "model": name,
+            "messages": [{"role": "user", "content": content}],
+            "stream": False,
+            "think": False,
+            "options": OPTIONS,
+        }
+        if logprobs:
+            body |= {"logprobs": True, "top_logprobs": TOP_LOGPROBS}
+        return self._call("/api/chat", body)
 
 
 def load_releases(path: Path = DATA_DIR / "texts.jsonl") -> list[dict]:
@@ -115,11 +117,12 @@ def run(
     done = finished(path, digest)
     todo = [release for release in selected if release["accession"] not in done]
     log(f"{model} {task}: {len(selected) - len(todo)} done, {len(todo)} to go")
+    outcome = task != "t1"
     path.parent.mkdir(parents=True, exist_ok=True)
     start = time.monotonic()
     with open(path, "a") as out:
         for n, release in enumerate(todo, 1):
-            response = client.chat(name, prompt(task, release))
+            response = client.chat(name, prompt(task, release), logprobs=outcome)
             prompt_tokens = response.get("prompt_eval_count", 0)
             if prompt_tokens + OPTIONS["num_predict"] > OPTIONS["num_ctx"]:
                 raise RuntimeError(
@@ -142,6 +145,9 @@ def run(
                 "answer_tokens": response.get("eval_count", 0),
                 "seconds": round(response.get("total_duration", 0) / 1e9, 3),
             }
+            if outcome:
+                top = first_word_logprobs(response.get("logprobs") or [])
+                row |= {"first_word_logprobs": top, "p_yes": p_yes(top)}
             out.write(json.dumps(row) + "\n")
             out.flush()
             if n % 25 == 0 or n == len(todo):
