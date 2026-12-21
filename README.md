@@ -55,3 +55,5 @@ python -m market_memory.claude collect claude-sonnet-5.5 <batch id>
 ```
 
 Batch ids are recorded in `results/claude_batches.jsonl`. Answers go to the same files as the local models, with the model id the API reports in place of a digest. Requests that failed are left out, and submitting again sends only those.
+
+`claude-sonnet-5.5-forced` runs the same model with its reply fixed to a JSON object holding only the answer (a date, or yes or no), because without it the model mostly declines the outcome questions (Amendment 6).

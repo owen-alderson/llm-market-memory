@@ -111,3 +111,26 @@ def test_collect_writes_parsed_rows_in_run_order_and_skips_failures(tmp_path, mo
     assert {r["parsed"] for r in t2} == {False} and t2[0]["model_id"] == "claude-sonnet-5-5"
     # Collecting again writes nothing new.
     assert claude.collect(c, "claude-sonnet-5.5", "msgbatch_1", RELEASES, log=lambda *a: None) == 0
+
+
+def test_forced_model_fixes_the_answer_format():
+    t1 = claude.request("claude-sonnet-5.5-forced", "t1", RELEASES[0])["params"]
+    assert t1["model"] == "claude-sonnet-5-5"
+    assert t1["messages"] == [{"role": "user", "content": prompt("t1", RELEASES[0])}]
+    schema = t1["output_config"]["format"]["schema"]
+    assert schema["properties"]["answer"] == {"type": "string", "format": "date"}
+    assert schema["required"] == ["answer"] and schema["additionalProperties"] is False
+    t2 = claude.request("claude-sonnet-5.5-forced", "t2", RELEASES[0])["params"]
+    assert t2["output_config"]["format"]["schema"]["properties"]["answer"]["enum"] == ["yes", "no"]
+    assert "output_config" not in claude.request("claude-sonnet-5.5", "t2", RELEASES[0])["params"]
+
+
+def test_forced_rows_parse_the_answer_field():
+    forced = "claude-sonnet-5.5-forced"
+    assert claude.row(forced, "b", "t2-x", message('{"answer":"yes"}'))["parsed"] is True
+    assert (
+        claude.row(forced, "b", "t1-x", message('{"answer":"2024-03-05"}'))["parsed"]
+        == "2024-03-05"
+    )
+    assert claude.row(forced, "b", "t2-x", message('{"answer":'))["parsed"] is None
+    assert claude.row(forced, "b", "t2-x", message("no"))["parsed"] is None
