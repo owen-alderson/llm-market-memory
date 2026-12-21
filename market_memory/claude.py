@@ -17,11 +17,21 @@ from pathlib import Path
 from market_memory.runner import RESULTS_DIR, load_releases, run_order
 from market_memory.tasks import PROMPTS, parse, prompt
 
-MODELS = {"claude-sonnet-5.5": "claude-sonnet-5-5"}
+MODELS = {
+    "claude-sonnet-5.5": "claude-sonnet-5-5",
+    "claude-sonnet-5.5-forced": "claude-sonnet-5-5",
+}
 # Amendment 5: thinking off, at most 64 answer tokens, no sampling settings.
 MAX_TOKENS = 64
 THINKING = {"type": "between_tools"}
 BATCHES = RESULTS_DIR / "claude_batches.jsonl"
+# Amendment 6: the -forced runs fix the reply to a JSON object whose one field is the answer.
+FORCED = {"claude-sonnet-5.5-forced"}
+ANSWER_SCHEMA = {
+    "t1": {"type": "string", "format": "date"},
+    "t2": {"type": "string", "enum": ["yes", "no"]},
+    "t3": {"type": "string", "enum": ["yes", "no"]},
+}
 
 
 def result_path(task: str, model: str) -> Path:
@@ -35,16 +45,34 @@ def answered(path: Path) -> set[str]:
         return {json.loads(line)["accession"] for line in f}
 
 
-def request(model: str, task: str, release: dict) -> dict:
-    return {
-        "custom_id": f"{task}-{release['accession']}",
-        "params": {
-            "model": MODELS[model],
-            "max_tokens": MAX_TOKENS,
-            "thinking": THINKING,
-            "messages": [{"role": "user", "content": prompt(task, release)}],
-        },
+def answer_format(task: str) -> dict:
+    schema = {
+        "type": "object",
+        "properties": {"answer": ANSWER_SCHEMA[task]},
+        "required": ["answer"],
+        "additionalProperties": False,
     }
+    return {"format": {"type": "json_schema", "schema": schema}}
+
+
+def request(model: str, task: str, release: dict) -> dict:
+    params = {
+        "model": MODELS[model],
+        "max_tokens": MAX_TOKENS,
+        "thinking": THINKING,
+        "messages": [{"role": "user", "content": prompt(task, release)}],
+    }
+    if model in FORCED:
+        params["output_config"] = answer_format(task)
+    return {"custom_id": f"{task}-{release['accession']}", "params": params}
+
+
+def answer_field(text: str) -> str:
+    """The answer field of a forced-format reply, or "" if the reply is not that object."""
+    try:
+        return str(json.loads(text)["answer"])
+    except (ValueError, TypeError, KeyError):
+        return ""
 
 
 def submit(client, model: str, tasks: list[str], releases: list[dict], limit=None, log=print):
@@ -88,7 +116,7 @@ def row(model: str, batch_id: str, custom_id: str, message) -> dict:
         "batch_id": batch_id,
         "message_id": message.id,
         "answer": answer,
-        "parsed": parse(task, answer),
+        "parsed": parse(task, answer_field(answer) if model in FORCED else answer),
         "thinking": thinking,
         "stop_reason": message.stop_reason,
         "prompt_tokens": message.usage.input_tokens,
