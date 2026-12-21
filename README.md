@@ -46,3 +46,12 @@ python -m market_memory.runner gemma-3-12b t1
 The tasks are `t1` (date the release), `t2` (did the stock beat the S&P 500 over the next week, company named) and `t3` (the same question, company masked). The models are `llama-3.1-8b`, `gemma-3-4b`, `gemma-3-12b`, `olmo-3-7b` and `qwen-3.5-9b`. Every request uses temperature 0, seed 0 and thinking off.
 
 Answers are written to `results/<task>/<model>.jsonl`, one line per release, with the raw answer, the parsed answer, the model's digest and the Ollama version. For `t2` and `t3` each line also has `p_yes`, the probability the model puts on yes rather than no at the first word of its answer (Amendment 4). A run that is stopped can be started again and picks up where it left off. `--limit N` runs only the first N releases of a fixed random order, and `--shard i/n` lets several machines split the sample; their files are combined by concatenation.
+
+Claude Sonnet 5.5 (Amendment 5) runs through Anthropic's Message Batches API. Install the extra with `pip install -e '.[claude]'`, sign in with `ant auth login` or set `ANTHROPIC_API_KEY`, then submit the tasks as one batch and collect the answers when it ends:
+
+```sh
+python -m market_memory.claude submit claude-sonnet-5.5 t1 t2 t3
+python -m market_memory.claude collect claude-sonnet-5.5 <batch id>
+```
+
+Batch ids are recorded in `results/claude_batches.jsonl`. Answers go to the same files as the local models, with the model id the API reports in place of a digest. Requests that failed are left out, and submitting again sends only those.
