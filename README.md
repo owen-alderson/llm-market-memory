@@ -67,3 +67,11 @@ python analysis/run_all.py
 ```
 
 It finds each model's effective cutoff, computes dating and outcome accuracy, the AUC of P(yes), the primary tests (H3, H1, H4) with Holm's correction, the post-hoc AUC tests, and the exploratory analyses (large moves, a logistic regression and the difference-in-differences across models). Intervals come from a block bootstrap over calendar months with a fixed seed, so a rerun gives the same files. The output is in `results/analysis/`: [summary.md](results/analysis/summary.md) presents the results, and the CSV files hold every estimate.
+
+The figures are drawn from the same files with `python analysis/figures.py` (install the extra first: `pip install -e '.[analysis]'`):
+
+![Dating accuracy by month, with each model's effective and stated cutoff](results/analysis/figures/dating.png)
+
+![AUC of P(yes) before and after each local model's cutoff](results/analysis/figures/auc.png)
+
+![Claude Sonnet 5.5's outcome accuracy across the comparisons memory would separate](results/analysis/figures/claude.png)
