@@ -162,6 +162,9 @@ def logit_stats(df: pd.DataFrame, cutoff: pd.Period, w: np.ndarray) -> dict[str,
     near = df.w7.to_numpy().astype(float)
     X = np.column_stack([np.ones(len(df)), near, post.astype(float), near * post])[keep]
     beta = logit(X, df.ok_t2.to_numpy().astype(float)[keep], w[keep])
+    # Rounded so that coefficients that are exactly zero in theory (a 50/50 group) do not take
+    # a platform-dependent sign from floating-point noise, which would change the p-values.
+    beta = np.round(beta, 10)
     return dict(
         zip(["logit_const", "logit_near", "logit_post", "logit_near_x_post"], beta, strict=True)
     )
