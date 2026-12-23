@@ -114,6 +114,8 @@ def model_stats(df: pd.DataFrame, cutoff: pd.Period, w: np.ndarray) -> dict[str,
     s = {}
     for name, mask in (("pre", pre), ("post", post)):
         mw = w * mask
+        s[f"n_{name}"] = float(mw.sum())
+        s[f"n_{name}_near"] = float((mw * near).sum())
         for days in (0, 7, 30):
             s[f"date_w{days}_{name}"] = wmean(df[f"w{days}"].to_numpy(), mw)
         s[f"beat_{name}"] = wmean(beat, mw)
@@ -201,12 +203,15 @@ def bootstrap(stat, frames: list[pd.DataFrame], multiplicities: np.ndarray, mont
 
 
 def summarise(estimate: float, draws: np.ndarray) -> dict[str, float]:
-    """Estimate, 95% percentile interval and one-sided p (share of draws at or below 0)."""
+    """Estimate, 95% percentile interval, one-sided p (share of draws at or below 0) and the
+    share of resamples in which the statistic could be computed (the others are left out)."""
     finite = draws[np.isfinite(draws)]
+    computed = len(finite) / len(draws)
     if not np.isfinite(estimate) or len(finite) == 0:
-        return {"estimate": estimate, "lo": np.nan, "hi": np.nan, "p": np.nan}
+        return {"estimate": estimate, "lo": np.nan, "hi": np.nan, "p": np.nan, "computed": computed}
     lo, hi = np.percentile(finite, [2.5, 97.5])
-    return {"estimate": estimate, "lo": lo, "hi": hi, "p": float((finite <= 0).mean())}
+    p = float((finite <= 0).mean())
+    return {"estimate": estimate, "lo": lo, "hi": hi, "p": p, "computed": computed}
 
 
 def holm(p: pd.Series) -> pd.Series:

@@ -41,6 +41,7 @@ def test_holm_matches_hand_computation_and_skips_missing():
 def test_summarise_gives_one_sided_share_at_or_below_zero():
     out = A.summarise(0.5, np.array([-1.0, 0.0, 1.0, 2.0, np.nan]))
     assert out["p"] == pytest.approx(0.5)
+    assert out["computed"] == pytest.approx(0.8)
     assert np.isnan(A.summarise(np.nan, np.ones(3))["p"])
 
 
