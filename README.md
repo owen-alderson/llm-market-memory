@@ -1,10 +1,14 @@
 # llm-market-memory
 
-Do small open-weight language models remember what stocks did? This project measures two kinds of market memory in LLMs run locally: whether a model can date a redacted earnings release, and whether it knows how the stock moved afterwards. The second is what breaks LLM backtests: a model that remembers the outcome looks like a forecaster on any data from before its training cutoff.
+Do language models remember what stocks did? This project measures two kinds of market memory in LLMs: whether a model can date a redacted earnings release, and whether it knows how the stock moved afterwards. Five small open-weight models are run locally, and one frontier model, Claude Sonnet 5.5, through Anthropic's API. The second is what breaks LLM backtests: a model that remembers the outcome looks like a forecaster on any data from before its training cutoff.
 
 It extends [What Do LLMs Remember About the Markets?](https://www.citadel.com/careers/career-perspectives/what-do-llms-remember-about-the-markets/) (Nathan Ng, Citadel GQS, December 2026), which measured date memory, to outcome memory, using free SEC filings so that every result can be reproduced.
 
 The questions, data, prompts and tests were fixed in [PREREGISTRATION.md](PREREGISTRATION.md) before any data was collected or any model was run.
+
+## Results
+
+Every model dates releases far better before its training cutoff than after it, and the cutoff shows as a sharp drop in its guesses. Claude Sonnet 5.5 dates 52% of pre-cutoff releases within 7 days; the open models 2% to 15%. None shows memory of outcomes. The open models' answers carry no more information about whether the stock beat the S&P 500 before their cutoffs than after (AUC 0.47 to 0.52 before, 0.51 to 0.58 after). Claude Sonnet 5.5 is right 58% of the time, above the 51% of always giving the more common answer, but it is as accurate after its cutoff, with the company's name hidden, and whether or not it dated the release within a week. Its edge comes from reading the release, not from remembering the market's reaction. The full results, with 95% intervals and the pre-registered tests, are in [results/analysis/summary.md](results/analysis/summary.md).
 
 ## Setup
 
