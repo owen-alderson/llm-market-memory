@@ -57,3 +57,13 @@ python -m market_memory.claude collect claude-sonnet-5.5 <batch id>
 Batch ids are recorded in `results/claude_batches.jsonl`. Answers go to the same files as the local models, with the model id the API reports in place of a digest. Requests that failed are left out, and submitting again sends only those.
 
 `claude-sonnet-5.5-forced` runs the same model with its reply fixed to a JSON object holding only the answer (a date, or yes or no), because without it the model mostly declines the outcome questions (Amendment 6).
+
+## Analysis
+
+Every number in the results comes from one script, run on the committed answers:
+
+```sh
+python analysis/run_all.py
+```
+
+It finds each model's effective cutoff, computes dating and outcome accuracy, the AUC of P(yes), the primary tests (H3, H1, H4) with Holm's correction, the post-hoc AUC tests, and the exploratory analyses (large moves, a logistic regression and the difference-in-differences across models). Intervals come from a block bootstrap over calendar months with a fixed seed, so a rerun gives the same files. The output is in `results/analysis/`: [summary.md](results/analysis/summary.md) presents the results, and the CSV files hold every estimate.
