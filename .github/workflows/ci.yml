@@ -29,3 +29,15 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - run: pip install -e '.[dev]'
       - run: pytest -q
+
+  analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install -e .
+      - run: python analysis/run_all.py
+      - name: Committed results match a fresh run
+        run: git diff --exit-code -- results/analysis/*.csv results/analysis/summary.md

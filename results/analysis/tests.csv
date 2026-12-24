@@ -1,0 +1,37 @@
+family,model,test,metric,estimate,lo,hi,p,computed,p_holm,reject,post_near
+primary,llama-3.1-8b,H3,acc,-0.035,-0.0862247,0.0174466,0.9,1,1,False,
+primary,llama-3.1-8b,H1,acc,0.145032,-0.55894,0.541195,0.322445,0.949,1,False,3
+primary,llama-3.1-8b,H4,acc,-0.005,-0.0107143,0,0.977,1,1,False,
+primary,gemma-3-4b,H3,acc,-0.0176511,-0.0509618,0.0192925,0.832,1,1,False,
+primary,gemma-3-4b,H1,acc,-0.484533,-0.581695,-0.364647,1,0.631,1,False,1
+primary,gemma-3-4b,H4,acc,0.00178571,-0.0220602,0.0240385,0.445,1,1,False,
+primary,gemma-3-12b,H3,acc,-0.00985273,-0.0523542,0.0340957,0.6715,1,1,False,
+primary,gemma-3-12b,H1,acc,,,,,0,,,0
+primary,gemma-3-12b,H4,acc,0,0,0,1,1,1,False,
+primary,olmo-3-7b,H3,acc,-0.0194444,-0.0675433,0.0300617,0.785,1,1,False,
+primary,olmo-3-7b,H1,acc,,,,,0,,,0
+primary,olmo-3-7b,H4,acc,-0.000925926,-0.003125,0,1,1,1,False,
+primary,qwen-3.5-9b,H3,acc,-0.0013911,-0.0482342,0.0480546,0.526,1,1,False,
+primary,qwen-3.5-9b,H1,acc,0.047415,-0.520911,0.618039,0.425358,0.978,1,False,4
+primary,qwen-3.5-9b,H4,acc,0,0,0,1,1,1,False,
+post hoc (Amendment 4),llama-3.1-8b,H3,auc,-0.0550871,-0.10001,-0.012087,0.994,1,1,False,
+post hoc (Amendment 4),llama-3.1-8b,H1,auc,0.563957,0.467468,0.667182,0,0.5655,0,True,3
+post hoc (Amendment 4),llama-3.1-8b,H4,auc,-0.0268545,-0.0497713,-0.00477449,0.9925,1,1,False,
+post hoc (Amendment 4),gemma-3-4b,H3,auc,-0.0341423,-0.0785752,0.0143375,0.922,1,1,False,
+post hoc (Amendment 4),gemma-3-4b,H1,auc,,,,,0,,,1
+post hoc (Amendment 4),gemma-3-4b,H4,auc,-0.0129309,-0.036196,0.010343,0.8545,1,1,False,
+post hoc (Amendment 4),gemma-3-12b,H3,auc,-0.0455446,-0.0964432,0.00606891,0.955,1,1,False,
+post hoc (Amendment 4),gemma-3-12b,H1,auc,,,,,0,,,0
+post hoc (Amendment 4),gemma-3-12b,H4,auc,-0.0119453,-0.0430882,0.0207229,0.7555,1,1,False,
+post hoc (Amendment 4),olmo-3-7b,H3,auc,-0.0558782,-0.10287,-0.00682739,0.9865,1,1,False,
+post hoc (Amendment 4),olmo-3-7b,H1,auc,,,,,0,,,0
+post hoc (Amendment 4),olmo-3-7b,H4,auc,-0.00437267,-0.0160677,0.007177,0.7865,1,1,False,
+post hoc (Amendment 4),qwen-3.5-9b,H3,auc,-0.039613,-0.0925718,0.0135277,0.932,1,1,False,
+post hoc (Amendment 4),qwen-3.5-9b,H1,auc,0.540289,0.433232,0.624813,0,0.7555,0,True,4
+post hoc (Amendment 4),qwen-3.5-9b,H4,auc,-0.00567876,-0.0269593,0.014483,0.731,1,1,False,
+exploratory (Amendments 5-6),claude-sonnet-5.5,H3,acc,0.00375,-0.0356481,0.0336622,0.383797,0.9875,,,
+exploratory (Amendments 5-6),claude-sonnet-5.5,H1,acc,0.029702,-0.00196827,0.0689473,0.0349367,0.9875,,,6
+exploratory (Amendments 5-6),claude-sonnet-5.5,H4,acc,0.0185,0.00931373,0.0279426,0,1,,,
+exploratory (Amendments 5-6),claude-sonnet-5.5-forced,H3,acc,0.00225,-0.0627708,0.0742629,0.477468,0.9875,,,
+exploratory (Amendments 5-6),claude-sonnet-5.5-forced,H1,acc,-0.0140532,-0.14299,0.182539,0.538228,0.9875,,,25
+exploratory (Amendments 5-6),claude-sonnet-5.5-forced,H4,acc,-0.0065,-0.025,0.0107881,0.7785,1,,,
