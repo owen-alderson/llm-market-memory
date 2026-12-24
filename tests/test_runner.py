@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from market_memory.runner import MODELS, Ollama, finished, run, run_order
+from market_memory.runner import MODELS, Ollama, filed_before, finished, run, run_order
 
 MODEL = "llama-3.1-8b"
 DIGEST = "d" * 64
@@ -160,3 +160,20 @@ def test_outcome_tasks_record_p_yes_and_dating_does_not(client, tmp_path):
     row = lines(tmp_path / "t2.jsonl")[0]
     assert row["first_word_logprobs"] == {"Yes": -0.1, "No": -2.5}
     assert row["p_yes"] == pytest.approx(1 / (1 + math.exp(-2.4)))
+
+
+def test_pretend_dating_is_a_dating_task(client, tmp_path):
+    run(client, MODEL, "t1p", RELEASES[:1], tmp_path / "t1p.jsonl", log=quiet)
+    (request,) = FakeOllama.requests
+    assert "logprobs" not in request
+    assert request["messages"][0]["content"].startswith("Answer as if your knowledge ended")
+    assert lines(tmp_path / "t1p.jsonl")[0]["parsed"] == "2024-05-01"
+
+
+def test_filed_before_keeps_earlier_releases(tmp_path):
+    manifest = tmp_path / "manifest.csv"
+    manifest.write_text(
+        "accession,filing_date\n0000000000-24-000001,2023-12-29\n0000000000-24-000002,2024-01-02\n"
+    )
+    kept = filed_before(RELEASES[:2], "2024-01-01", manifest)
+    assert [r["accession"] for r in kept] == ["0000000000-24-000001"]
