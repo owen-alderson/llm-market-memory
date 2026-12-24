@@ -51,6 +51,8 @@ The tasks are `t1` (date the release), `t2` (did the stock beat the S&P 500 over
 
 Answers are written to `results/<task>/<model>.jsonl`, one line per release, with the raw answer, the parsed answer, the model's digest and the Ollama version. For `t2` and `t3` each line also has `p_yes`, the probability the model puts on yes rather than no at the first word of its answer (Amendment 4). A run that is stopped can be started again and picks up where it left off. `--limit N` runs only the first N releases of a fixed random order, and `--shard i/n` lets several machines split the sample; their files are combined by concatenation.
 
+The pretend-cutoff tasks `t1p` and `t2p` (Amendment 7) add one sentence asking the model to answer as if its knowledge ended on 2022-12-31. They are run on Llama 3.1 8B for releases filed in 2022 and 2023, with `--filed-before 2024-01-01`.
+
 Claude Sonnet 5.5 (Amendment 5) runs through Anthropic's Message Batches API. Install the extra with `pip install -e '.[claude]'`, sign in with `ant auth login` or set `ANTHROPIC_API_KEY`, then submit the tasks as one batch and collect the answers when it ends:
 
 ```sh
