@@ -122,3 +122,16 @@ def test_did_is_zero_for_identical_models(tmp_path):
     df = A.load("m", synthetic(tmp_path), tmp_path)
     s = A.did_stats(df, df, pd.Period("2022-06", "M"), pd.Period("2023-10", "M"), np.ones(len(df)))
     assert s["did_acc"] == 0.0 and s["did_auc"] == 0.0
+
+
+def test_pretend_changes_are_zero_when_answers_repeat(tmp_path, monkeypatch):
+    manifest = synthetic(tmp_path)
+    for task in ("t1", "t2"):
+        (tmp_path / f"{task}p").mkdir()
+        (tmp_path / f"{task}p" / "m.jsonl").write_text((tmp_path / task / "m.jsonl").read_text())
+    monkeypatch.setattr(A, "PRETEND_MODEL", "m")
+    df = A.load_pretend(manifest, tmp_path)
+    s = A.pretend_stats(df, np.ones(len(df)))
+    assert s["date_w7_2022_original"] == 1.0 and s["guess_after_2022_original"] == 0.0
+    assert s["guess_after_2023_original"] == 0.0  # later filings are all guessed as 2022-06-15
+    assert all(v == 0 for k, v in s.items() if k.endswith("_change"))
