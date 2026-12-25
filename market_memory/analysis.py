@@ -186,6 +186,51 @@ def did_stats(a: pd.DataFrame, b: pd.DataFrame, cut_a, cut_b, w: np.ndarray) -> 
     return s
 
 
+PRETEND_MODEL = "llama-3.1-8b"
+PRETEND_CUTOFF = "2022-12-31"
+
+
+def load_pretend(manifest: pd.DataFrame, results_dir: Path = RESULTS_DIR) -> pd.DataFrame:
+    """Amendment 7: the model's T1/T2 answers and its pretend-cutoff T1p/T2p answers, one row
+    per release it was given (filed in 2022 or 2023)."""
+    base = load(PRETEND_MODEL, manifest, results_dir)
+    t1p = _answers(PRETEND_MODEL, "t1p", results_dir)
+    t2p = _answers(PRETEND_MODEL, "t2p", results_dir)
+    df = base.loc[t1p.index].copy()
+    df["guess_p"] = pd.to_datetime(t1p.parsed, errors="coerce")
+    error = (df.guess_p - df.filing_date).dt.days.abs()
+    for days in (7, 30):
+        df[f"w{days}_p"] = (error <= days).to_numpy()
+    df["after"] = (df.guess > PRETEND_CUTOFF).to_numpy()
+    df["after_p"] = (df.guess_p > PRETEND_CUTOFF).to_numpy()
+    parsed = t2p.parsed.reindex(df.index)
+    df["ok_t2_p"] = (parsed.notna() & (parsed == (df.beat == 1))).to_numpy()
+    df["p_t2_p"] = t2p.p_yes.reindex(df.index).astype(float).to_numpy()
+    return df
+
+
+def pretend_stats(df: pd.DataFrame, w: np.ndarray) -> dict[str, float]:
+    """Each measure with and without the pretend-cutoff sentence, for 2022 and 2023 filings."""
+    beat = (df.beat == 1).to_numpy().astype(float)
+    year_filed = df.filing_date.dt.year.to_numpy()
+    s = {}
+    for year in ("2022", "2023"):
+        mw = w * (year_filed == int(year))
+        for measure, base, pretend in (
+            ("guess_after", "after", "after_p"),
+            ("date_w7", "w7", "w7_p"),
+            ("date_w30", "w30", "w30_p"),
+            ("acc_t2", "ok_t2", "ok_t2_p"),
+        ):
+            b, p = wmean(df[base].to_numpy(), mw), wmean(df[pretend].to_numpy(), mw)
+            s[f"{measure}_{year}_original"], s[f"{measure}_{year}_pretend"] = b, p
+            s[f"{measure}_{year}_change"] = p - b
+        b, p = wauc(df.p_t2.to_numpy(), beat, mw), wauc(df.p_t2_p.to_numpy(), beat, mw)
+        s[f"auc_t2_{year}_original"], s[f"auc_t2_{year}_pretend"] = b, p
+        s[f"auc_t2_{year}_change"] = p - b
+    return s
+
+
 def month_multiplicities(months: list, resamples: int = RESAMPLES, seed: int = SEED) -> np.ndarray:
     """A resamples x months matrix: how often each month is drawn in each resample."""
     rng = np.random.default_rng(seed)
