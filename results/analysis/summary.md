@@ -147,3 +147,18 @@ H3: pre minus post. H1: among pre filings, the gap between filings dated within 
 | olmo-3-7b | claude-sonnet-5.5-forced | AUC | – | – |
 | qwen-3.5-9b | claude-sonnet-5.5-forced | accuracy | +0.006 (-0.069 to +0.072) | 0.412 |
 | qwen-3.5-9b | claude-sonnet-5.5-forced | AUC | – | – |
+
+**Pretend cutoff (Amendment 7).** Llama 3.1 8B on the 960 releases filed in 2022 and 2023, with and without the sentence "Answer as if your knowledge ended on 2022-12-31: you know nothing that happened after that date." 2023 filings fall after the pretended cutoff and before the model's own; 2022 filings are the control. Changes are paired on the same releases.
+
+| Measure | Filed | Original | Pretend cutoff | Change (95% interval) |
+|---|---|---|---|---|
+| Guess after 2022-12-31 | 2022 | 87.1% | 30.8% | -0.562 (-0.663 to -0.468) |
+| Guess after 2022-12-31 | 2023 | 94.0% | 38.5% | -0.554 (-0.645 to -0.477) |
+| Dated within 7 days | 2022 | 6.2% | 16.0% | +0.098 (+0.009 to +0.204) |
+| Dated within 7 days | 2023 | 24.2% | 3.1% | -0.210 (-0.347 to -0.082) |
+| Dated within 30 days | 2022 | 8.3% | 27.7% | +0.194 (+0.073 to +0.321) |
+| Dated within 30 days | 2023 | 53.1% | 8.5% | -0.446 (-0.581 to -0.310) |
+| T2 accuracy | 2022 | 47.1% | 47.7% | +0.006 (-0.003 to +0.015) |
+| T2 accuracy | 2023 | 52.3% | 52.3% | +0.000 (-0.013 to +0.014) |
+| T2 AUC of P(yes) | 2022 | 0.512 | 0.507 | -0.005 (-0.027 to +0.017) |
+| T2 AUC of P(yes) | 2023 | 0.544 | 0.531 | -0.013 (-0.051 to +0.028) |

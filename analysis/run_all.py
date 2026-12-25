@@ -4,7 +4,8 @@
 
 Outputs: cutoffs.csv, estimates.csv (every statistic with its 95% interval), tests.csv (the
 primary, post-hoc and exploratory tests with p-values and Holm adjustments), did.csv (the
-cross-model difference-in-differences) and summary.md, which presents them.
+cross-model difference-in-differences), pretend.csv (Amendment 7) and summary.md, which
+presents them.
 """
 
 from pathlib import Path
@@ -89,7 +90,21 @@ def run() -> dict[str, pd.DataFrame]:
                         {"earlier": a, "later": b, "statistic": name} | A.summarise(estimate, d)
                     )
     did = pd.DataFrame(did)
-    return {"cutoffs": cutoffs, "estimates": estimates, "tests": tests, "did": did}
+
+    pretend_df = A.load_pretend(manifest)
+    pretend = pd.DataFrame(
+        {"statistic": name} | A.summarise(estimate, d)
+        for name, (estimate, d) in A.bootstrap(
+            lambda w: A.pretend_stats(pretend_df, w), [pretend_df], mult, months
+        ).items()
+    )
+    return {
+        "cutoffs": cutoffs,
+        "estimates": estimates,
+        "tests": tests,
+        "did": did,
+        "pretend": pretend,
+    }
 
 
 def pct(x: float) -> str:
@@ -107,6 +122,10 @@ def table(header: list[str], rows: list[list[str]]) -> str:
 
 def summary(out: dict[str, pd.DataFrame]) -> str:
     e = out["estimates"].set_index(["model", "statistic"])
+    p = out["pretend"].set_index("statistic")
+
+    def ci_row(r):
+        return f"{num(r.estimate)} ({num(r.lo)} to {num(r.hi)})"
 
     def ci(m, s, f=pct):
         r = e.loc[(m, s)]
@@ -302,6 +321,33 @@ def summary(out: dict[str, pd.DataFrame]) -> str:
                     "–" if pd.isna(r.p) else f"{r.p:.3f}",
                 ]
                 for r in out["did"].itertuples()
+            ],
+        ),
+        "",
+        "**Pretend cutoff (Amendment 7).** Llama 3.1 8B on the 960 releases filed in 2022 and "
+        '2023, with and without the sentence "Answer as if your knowledge ended on 2022-12-31: '
+        'you know nothing that happened after that date." 2023 filings fall after the pretended '
+        "cutoff and before the model's own; 2022 filings are the control. Changes are paired on "
+        "the same releases.",
+        "",
+        table(
+            ["Measure", "Filed", "Original", "Pretend cutoff", "Change (95% interval)"],
+            [
+                [
+                    label,
+                    year,
+                    f(p.loc[f"{key}_{year}_original"].estimate),
+                    f(p.loc[f"{key}_{year}_pretend"].estimate),
+                    ci_row(p.loc[f"{key}_{year}_change"]),
+                ]
+                for key, label, f in (
+                    ("guess_after", "Guess after 2022-12-31", pct),
+                    ("date_w7", "Dated within 7 days", pct),
+                    ("date_w30", "Dated within 30 days", pct),
+                    ("acc_t2", "T2 accuracy", pct),
+                    ("auc_t2", "T2 AUC of P(yes)", lambda x: f"{x:.3f}"),
+                )
+                for year in ("2022", "2023")
             ],
         ),
         "",
