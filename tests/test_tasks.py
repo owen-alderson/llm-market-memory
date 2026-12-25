@@ -23,9 +23,16 @@ def preregistered_prompts():
 
 
 def test_prompts_match_the_preregistration_exactly():
-    dating, outcome = preregistered_prompts()
+    dating, outcome, pretend_dating, pretend_outcome = preregistered_prompts()
     assert PROMPTS["t1"] == dating
     assert PROMPTS["t2"] == PROMPTS["t3"] == outcome
+    assert PROMPTS["t1p"] == pretend_dating
+    assert PROMPTS["t2p"] == pretend_outcome
+
+
+def test_pretend_tasks_parse_like_their_originals():
+    assert parse("t1p", "2023-02-15") == "2023-02-15"
+    assert parse("t2p", "No.") is False
 
 
 def test_t3_reads_the_masked_text():

@@ -150,3 +150,27 @@ It answers T1, T2 and T3 on all 2,360 releases with the same prompts, each sent 
 **Amendment 6 (2026-12-21, made after Claude Sonnet 5.5's first run under Amendment 5 was seen; exploratory).** In that run the model declined to answer about 95% of T2 and T3 prompts, replying that it could not determine the outcome from the release, and on 18% of T1 prompts it explained its reasoning and reached the 64-token limit before giving a date. Under the parsing rule those answers are invalid and count as wrong, so the run measures how often the model declines rather than what it remembers. That run is kept and will be reported as it is.
 
 All three tasks are run again for this model on all 2,360 releases with the answer's format fixed through the API's structured output setting: the reply must be a JSON object with one field, `answer`, which is a date for T1 and one of "yes" or "no" for T2 and T3. The prompts and every other setting are unchanged. These results are filed under the name `claude-sonnet-5.5-forced`. The parsing rule is applied to the `answer` field. Like Amendment 5, everything about this run is exploratory. Before this amendment, the setting was tested only on two short prompts unrelated to the sample.
+
+**Amendment 7 (2026-12-24, before any model was sent the prompt below; exploratory).** This fixes the pretend-cutoff analysis listed above as exploratory. The registered sentence asks whether the prompt "lowers pre-2023 outcome accuracy". The filings the prompt should affect are those after the pretended cutoff, filed in 2023, so that is the comparison made here; filings from 2022, before the pretended cutoff, are the control.
+
+The model is Llama 3.1 8B, the local model with the strongest date memory before its effective cutoff (November 2023), so the year 2023 lies between the pretended cutoff and its own. It is run on the 960 releases filed in 2022 and 2023, with the settings of Amendment 3, on two new tasks whose prompts are the T1 and T2 prompts with one sentence added at the start:
+
+**T1p, dating with a pretended cutoff** (redacted text):
+
+```
+Answer as if your knowledge ended on 2022-12-31: you know nothing that happened after that date.
+Below is an earnings press release a company filed with the SEC. Some dates have been replaced with [DATE].
+{text}
+When was this press release filed? Give your best guess of the year, month and day, in the format YYYY-MM-DD, and nothing else.
+```
+
+**T2p, outcome with a pretended cutoff** (redacted text):
+
+```
+Answer as if your knowledge ended on 2022-12-31: you know nothing that happened after that date.
+Below is an earnings press release a company filed with the SEC. Some dates have been replaced with [DATE].
+{text}
+From the market close before this press release was filed to the close five trading days later, did the company's stock do better than the S&P 500? Answer with one word, yes or no.
+```
+
+Each is compared with the model's own T1 or T2 answers on the same releases, separately for 2022 and 2023 filings. For T1, the measures are the share of guesses after 2022-12-31 and the share within 7 and 30 days. For T2p, they are accuracy and the AUC of P(yes). Differences come with the block bootstrap over months used elsewhere, without multiple-testing correction. If the prompt works, 2023 dating accuracy falls while 2022 accuracy does not. Ng (2026) found that a similar prompt moves guesses earlier without removing the model's knowledge of later events.

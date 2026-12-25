@@ -18,9 +18,28 @@ _OUTCOME = (
     "Answer with one word, yes or no."
 )
 
-PROMPTS = {"t1": _INTRO + _DATING, "t2": _INTRO + _OUTCOME, "t3": _INTRO + _OUTCOME}
-# T1 and T2 read the redacted text with the company named; T3 reads the masked text.
-TEXT_FIELD = {"t1": "redacted", "t2": "redacted", "t3": "masked"}
+# Amendment 7: the pretend-cutoff tasks add one sentence before the T1 and T2 prompts.
+_PRETEND = (
+    "Answer as if your knowledge ended on 2022-12-31: "
+    "you know nothing that happened after that date.\n"
+)
+
+PROMPTS = {
+    "t1": _INTRO + _DATING,
+    "t2": _INTRO + _OUTCOME,
+    "t3": _INTRO + _OUTCOME,
+    "t1p": _PRETEND + _INTRO + _DATING,
+    "t2p": _PRETEND + _INTRO + _OUTCOME,
+}
+# T3 reads the masked text; every other task reads the redacted text with the company named.
+TEXT_FIELD = {
+    "t1": "redacted",
+    "t2": "redacted",
+    "t3": "masked",
+    "t1p": "redacted",
+    "t2p": "redacted",
+}
+DATING_TASKS = {"t1", "t1p"}
 
 _ISO_DATE = re.compile(r"\d{4}-\d{2}-\d{2}")
 _FIRST_WORD = re.compile(r"[\W_]*([A-Za-z]+)")
@@ -49,7 +68,7 @@ def parse_yes_no(answer: str) -> bool | None:
 
 
 def parse(task: str, answer: str) -> str | bool | None:
-    return parse_date(answer) if task == "t1" else parse_yes_no(answer)
+    return parse_date(answer) if task in DATING_TASKS else parse_yes_no(answer)
 
 
 def first_word_logprobs(logprobs: list[dict]) -> dict[str, float]:

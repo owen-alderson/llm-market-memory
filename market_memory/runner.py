@@ -9,6 +9,7 @@ machines can share the work. Shard files are combined by concatenation.
 """
 
 import argparse
+import csv
 import json
 import random
 import time
@@ -16,7 +17,7 @@ import urllib.request
 from pathlib import Path
 
 from market_memory.dataset import DATA_DIR
-from market_memory.tasks import PROMPTS, first_word_logprobs, p_yes, parse, prompt
+from market_memory.tasks import DATING_TASKS, PROMPTS, first_word_logprobs, p_yes, parse, prompt
 
 OLLAMA_URL = "http://localhost:11434"
 RESULTS_DIR = Path("results")
@@ -74,6 +75,13 @@ def load_releases(path: Path = DATA_DIR / "texts.jsonl") -> list[dict]:
         return [json.loads(line) for line in f]
 
 
+def filed_before(releases: list[dict], day: str, path: Path = DATA_DIR / "manifest.csv"):
+    """The releases filed before day (YYYY-MM-DD), by the manifest's filing dates."""
+    with open(path) as f:
+        dates = {row["accession"]: row["filing_date"] for row in csv.DictReader(f)}
+    return [release for release in releases if dates[release["accession"]] < day]
+
+
 def run_order(releases: list[dict]) -> list[dict]:
     ordered = list(releases)
     random.Random(ORDER_SEED).shuffle(ordered)
@@ -117,7 +125,7 @@ def run(
     done = finished(path, digest)
     todo = [release for release in selected if release["accession"] not in done]
     log(f"{model} {task}: {len(selected) - len(todo)} done, {len(todo)} to go")
-    outcome = task != "t1"
+    outcome = task not in DATING_TASKS
     path.parent.mkdir(parents=True, exist_ok=True)
     start = time.monotonic()
     with open(path, "a") as out:
@@ -164,10 +172,14 @@ def main() -> None:
     parser.add_argument("--limit", type=int, help="only the first N releases of the run order")
     parser.add_argument("--shard", default="0/1", help="i/n: every n-th release from position i")
     parser.add_argument("--url", default=OLLAMA_URL)
+    parser.add_argument("--filed-before", help="only releases filed before this YYYY-MM-DD date")
     args = parser.parse_args()
     index, count = (int(part) for part in args.shard.split("/"))
     path = RESULTS_DIR / args.task / f"{args.model}.jsonl"
-    run(Ollama(args.url), args.model, args.task, load_releases(), path, args.limit, (index, count))
+    releases = load_releases()
+    if args.filed_before:
+        releases = filed_before(releases, args.filed_before)
+    run(Ollama(args.url), args.model, args.task, releases, path, args.limit, (index, count))
 
 
 if __name__ == "__main__":
